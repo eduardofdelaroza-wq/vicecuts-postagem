@@ -127,15 +127,15 @@ async function api(caminho, corpo) {
 
 function mostrarEntrar() { $("entrar").classList.remove("hidden"); $("postar").classList.add("hidden"); }
 
-async function carregarCriador() {
+async function carregarCriador(manter) {
   criador = await api("/api/creator");
   $("apelido").textContent = criador.creator_nickname || criador.creator_username || "";
   if (criador.creator_avatar_url) $("avatar").src = criador.creator_avatar_url;
   const sel = $("privacidade");
-  sel.length = 1; sel.value = "";
-  (criador.privacy_level_options || []).forEach((p) => sel.add(new Option(NOMES[p] || p, p)));
+  const antes = sel.value; sel.length = 1; sel.value = "";
+  (criador.privacy_level_options || []).forEach((p) => sel.add(new Option(NOMES[p] || p, p))); if (antes && [...sel.options].some((o) => o.value === antes)) sel.value = antes;
   [["comment_disabled", "comentario", "cComent"], ["duet_disabled", "duet", "cDuet"], ["stitch_disabled", "stitch", "cStitch"]].forEach(([chave, id, caixa]) => {
-    $(id).checked = false;
+    if (!manter || criador[chave]) $(id).checked = false;
     $(id).disabled = !!criador[chave];
     $(caixa).classList.toggle("off", !!criador[chave]);
     $(caixa).title = criador[chave] ? "Disabled in your TikTok settings" : "";
@@ -214,7 +214,7 @@ $("publicar").addEventListener("click", async () => {
   $("erroPost").textContent = "";
   const and = $("andamento"); and.classList.remove("hidden");
   try {
-    await carregarCriador(); // refresh: the creator may have hit the posting cap since the page loaded
+    await carregarCriador(true); // refresh: the creator may have hit the posting cap since the page loaded
     const tam = arquivo.size, [pedaco, total] = pedacos(tam);
     if (modo() === "rascunho") {
       const d = await api("/api/inbox", { video_size: tam, chunk_size: pedaco, total_chunk_count: total });
