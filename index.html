@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vicecuts Poster</title>
+<meta name="description" content="Vicecuts Poster: upload your own GTA 6 gameplay videos to your TikTok account.">
+<style>
+  :root { --bg:#14061f; --card:#22102f; --line:#3A0E52; --text:#fff4e6; --muted:#c9b6d6; --sun:#FFB443; --cyan:#25F4EE; --err:#ff6b6b; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width:640px; margin:0 auto; padding:24px 16px 48px; }
+  header { display:flex; align-items:center; gap:12px; margin-bottom:24px; }
+  .logo { width:44px; height:44px; border-radius:10px; background:linear-gradient(135deg,#FFF0A0,#FFB443 45%,#3A0E52 46%); display:grid; place-items:center; font-weight:900; font-size:24px; color:#3A0E52; }
+  h1 { font-size:22px; margin:0; } h2 { font-size:18px; margin:0 0 12px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; margin-bottom:16px; }
+  .muted { color:var(--muted); font-size:14px; }
+  button, .btn { display:inline-block; background:var(--sun); color:#2a0b3d; border:0; border-radius:10px; padding:12px 18px; font-weight:700; font-size:16px; cursor:pointer; text-decoration:none; }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  .ghost { background:transparent; color:var(--muted); border:1px solid var(--line); padding:8px 12px; font-size:14px; }
+  label { display:block; margin:10px 0 4px; font-weight:600; }
+  input[type=text], textarea, select { width:100%; background:#140a1d; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:10px; font:inherit; }
+  textarea { min-height:90px; resize:vertical; }
+  .check { display:flex; gap:8px; align-items:flex-start; font-weight:400; margin:8px 0; }
+  .check input { margin-top:4px; }
+  .check.off { opacity:.45; }
+  video { width:100%; max-height:420px; border-radius:10px; background:#000; margin-top:8px; }
+  .creator { display:flex; align-items:center; gap:12px; }
+  .creator img { width:48px; height:48px; border-radius:50%; }
+  .note { background:#2b1638; border-left:3px solid var(--cyan); padding:10px 12px; border-radius:6px; font-size:14px; margin-top:10px; }
+  .err { color:var(--err); font-size:14px; margin-top:8px; }
+  .hidden { display:none; }
+  footer { margin-top:32px; font-size:14px; color:var(--muted); display:flex; gap:16px; flex-wrap:wrap; }
+  a { color:var(--cyan); }
+  .switch { display:flex; justify-content:space-between; align-items:center; margin-top:14px; }
+</style>
+</head>
+<body>
+<main>
+  <header><div class="logo">V</div><div><h1>Vicecuts Poster</h1><div class="muted">Post your own GTA 6 gameplay videos to TikTok</div></div></header>
+
+  <div id="erroTopo" class="err"></div>
+
+  <section id="entrar" class="card hidden">
+    <h2>Connect your TikTok account</h2>
+    <p class="muted">Vicecuts Poster uploads videos you choose to your own TikTok account. You review every post and choose who can see it before anything is published.</p>
+    <a class="btn" href="/api/login">Continue with TikTok</a>
+  </section>
+
+  <section id="postar" class="hidden">
+    <div class="card">
+      <div class="creator">
+        <img id="avatar" alt="">
+        <div><div class="muted">Posting to</div><strong id="apelido"></strong></div>
+        <a class="btn ghost" href="/api/logout" style="margin-left:auto">Disconnect</a>
+      </div>
+      <div id="naoPode" class="err"></div>
+    </div>
+
+    <div class="card">
+      <h2>1. Video</h2>
+      <input type="file" id="arquivo" accept="video/mp4,video/quicktime,video/webm">
+      <video id="previa" class="hidden" controls playsinline></video>
+      <div id="erroVideo" class="err"></div>
+    </div>
+
+    <div class="card">
+      <h2>2. Post details</h2>
+      <label for="titulo">Caption</label>
+      <textarea id="titulo" maxlength="2200" placeholder="Write a caption"></textarea>
+
+      <label for="privacidade">Who can view this video</label>
+      <select id="privacidade"><option value="" selected disabled>Select…</option></select>
+
+      <label>Allow users to</label>
+      <label class="check" id="cComent"><input type="checkbox" id="comentario"> Comment</label>
+      <label class="check" id="cDuet"><input type="checkbox" id="duet"> Duet</label>
+      <label class="check" id="cStitch"><input type="checkbox" id="stitch"> Stitch</label>
+
+      <div class="switch">
+        <div><strong>Disclose video content</strong><div class="muted">Turn on if this video promotes yourself, a brand, product or service.</div></div>
+        <input type="checkbox" id="comercial">
+      </div>
+      <div id="comercialOpcoes" class="hidden">
+        <label class="check"><input type="checkbox" id="suaMarca"> <span><strong>Your brand</strong><br><span class="muted">You are promoting yourself or your own business. This video will be labeled as "Promotional content".</span></span></label>
+        <label class="check"><input type="checkbox" id="marcaTerceiro"> <span><strong>Branded content</strong><br><span class="muted">You are promoting another brand or a third party. This video will be labeled as "Paid partnership".</span></span></label>
+        <div id="avisoComercial" class="note"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <p id="declaracao" class="muted"></p>
+      <button id="publicar" disabled>Post to TikTok</button>
+      <div id="andamento" class="note hidden"></div>
+      <div id="erroPost" class="err"></div>
+    </div>
+  </section>
+
+  <footer>
+    <a href="/termos.html">Terms of Service</a>
+    <a href="/privacidade.html">Privacy Policy</a>
+    <span>Vicecuts is not affiliated with TikTok or Rockstar Games.</span>
+  </footer>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const NOMES = { PUBLIC_TO_EVERYONE: "Everyone", MUTUAL_FOLLOW_FRIENDS: "Friends", FOLLOWER_OF_CREATOR: "Followers", SELF_ONLY: "Only me" };
+const MUSICA = '<a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank" rel="noopener">Music Usage Confirmation</a>';
+const BC = '<a href="https://www.tiktok.com/legal/page/global/bc-policy/en" target="_blank" rel="noopener">Branded Content Policy</a>';
+let criador = null, arquivo = null, duracao = 0, postando = false;
+
+async function api(caminho, corpo) {
+  const r = await fetch(caminho, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo || {}) });
+  const j = await r.json().catch(() => ({}));
+  const e = j.error || {};
+  if (r.status === 401 || e.code === "not_logged_in" || e.code === "access_token_invalid") { mostrarEntrar(); throw new Error("Please connect your TikTok account again."); }
+  if (!r.ok || (e.code && e.code !== "ok")) throw new Error(e.message || e.code || `HTTP ${r.status}`);
+  return j.data || {};
+}
+
+function mostrarEntrar() { $("entrar").classList.remove("hidden"); $("postar").classList.add("hidden"); }
+
+async function carregarCriador() {
+  criador = await api("/api/creator");
+  $("apelido").textContent = criador.creator_nickname || criador.creator_username || "";
+  if (criador.creator_avatar_url) $("avatar").src = criador.creator_avatar_url;
+  const sel = $("privacidade");
+  sel.length = 1; sel.value = "";
+  (criador.privacy_level_options || []).forEach((p) => sel.add(new Option(NOMES[p] || p, p)));
+  [["comment_disabled", "comentario", "cComent"], ["duet_disabled", "duet", "cDuet"], ["stitch_disabled", "stitch", "cStitch"]].forEach(([chave, id, caixa]) => {
+    $(id).checked = false;
+    $(id).disabled = !!criador[chave];
+    $(caixa).classList.toggle("off", !!criador[chave]);
+    $(caixa).title = criador[chave] ? "Disabled in your TikTok settings" : "";
+  });
+  $("entrar").classList.add("hidden"); $("postar").classList.remove("hidden");
+  atualizar();
+}
+
+$("arquivo").addEventListener("change", () => {
+  arquivo = $("arquivo").files[0] || null;
+  $("erroVideo").textContent = "";
+  const v = $("previa");
+  if (!arquivo) { v.classList.add("hidden"); duracao = 0; atualizar(); return; }
+  v.src = URL.createObjectURL(arquivo);
+  v.classList.remove("hidden");
+  v.onloadedmetadata = () => {
+    duracao = v.duration;
+    const max = criador && criador.max_video_post_duration_sec;
+    if (max && duracao > max) $("erroVideo").textContent = `This video is ${Math.round(duracao)} s long. Your account allows up to ${max} s.`;
+    atualizar();
+  };
+});
+
+$("comercial").addEventListener("change", () => {
+  if (!$("comercial").checked) { $("suaMarca").checked = false; $("marcaTerceiro").checked = false; }
+  atualizar();
+});
+["privacidade", "suaMarca", "marcaTerceiro", "titulo"].forEach((id) => $(id).addEventListener("input", atualizar));
+["suaMarca", "marcaTerceiro"].forEach((id) => $(id).addEventListener("change", atualizar));
+
+function atualizar() {
+  const comercial = $("comercial").checked;
+  $("comercialOpcoes").classList.toggle("hidden", !comercial);
+  const terceiro = $("marcaTerceiro").checked, sua = $("suaMarca").checked;
+  // Branded content cannot be private
+  const sel = $("privacidade");
+  [...sel.options].forEach((o) => { if (o.value === "SELF_ONLY") { o.disabled = terceiro; o.title = terceiro ? "Branded content visibility cannot be set to private." : ""; } });
+  if (terceiro && sel.value === "SELF_ONLY") sel.value = "";
+  $("avisoComercial").textContent = !comercial ? "" :
+    !sua && !terceiro ? "You need to indicate if your content promotes yourself, a third party, or both." :
+    terceiro ? 'Your photo/video will be labeled as "Paid partnership".' : 'Your photo/video will be labeled as "Promotional content".';
+  $("declaracao").innerHTML = terceiro ? `By posting, you agree to TikTok's ${BC} and ${MUSICA}.` : `By posting, you agree to TikTok's ${MUSICA}.`;
+  const max = criador && criador.max_video_post_duration_sec;
+  const ok = criador && arquivo && sel.value && !(max && duracao > max) && !(comercial && !sua && !terceiro) && !postando;
+  $("publicar").disabled = !ok;
+}
+
+function pedacos(tam) {
+  const UM = 64 * 1024 * 1024, P = 10 * 1024 * 1024;
+  return tam <= UM ? [tam, 1] : [P, Math.floor(tam / P)];
+}
+
+async function enviar(url, tam, pedaco, total) {
+  for (let i = 0; i < total; i++) {
+    const ini = i * pedaco, fim = i === total - 1 ? tam - 1 : ini + pedaco - 1;
+    $("andamento").textContent = `Uploading… ${Math.round((i / total) * 100)}%`;
+    const r = await fetch(url, { method: "PUT", body: arquivo.slice(ini, fim + 1),
+      headers: { "Content-Type": arquivo.type || "video/mp4", "Content-Range": `bytes ${ini}-${fim}/${tam}` } });
+    if (![200, 201, 206].includes(r.status)) throw new Error(`Upload failed (HTTP ${r.status}).`);
+  }
+}
+
+$("publicar").addEventListener("click", async () => {
+  postando = true; atualizar();
+  $("erroPost").textContent = "";
+  const and = $("andamento"); and.classList.remove("hidden");
+  try {
+    await carregarCriador(); // refresh: the creator may have hit the posting cap since the page loaded
+    const tam = arquivo.size, [pedaco, total] = pedacos(tam);
+    const d = await api("/api/init", {
+      title: $("titulo").value, privacy_level: $("privacidade").value,
+      allow_comment: $("comentario").checked, allow_duet: $("duet").checked, allow_stitch: $("stitch").checked,
+      brand_organic: $("suaMarca").checked, brand_content: $("marcaTerceiro").checked,
+      video_size: tam, chunk_size: pedaco, total_chunk_count: total,
+    });
+    await enviar(d.upload_url, tam, pedaco, total);
+    and.textContent = "Uploaded. TikTok is processing your video, which can take a few minutes. You can leave this page; the post will appear on your profile when it is ready.";
+    for (let i = 0; i < 120; i++) {
+      await new Promise((r) => setTimeout(r, 5000));
+      const s = await api("/api/status", { publish_id: d.publish_id });
+      if (s.status === "PUBLISH_COMPLETE") { and.textContent = "Done! Your video was posted to TikTok."; break; }
+      if (s.status === "FAILED") throw new Error(`TikTok could not publish this video (${s.fail_reason || "unknown reason"}).`);
+    }
+  } catch (e) {
+    and.classList.add("hidden");
+    $("erroPost").textContent = e.message;
+  } finally {
+    postando = false; atualizar();
+  }
+});
+
+(async () => {
+  const erro = new URLSearchParams(location.search).get("erro");
+  if (erro) $("erroTopo").textContent = erro;
+  try { await carregarCriador(); }
+  catch (e) {
+    mostrarEntrar();
+    if (!/connect/i.test(e.message)) $("erroTopo").textContent = e.message;
+  }
+})();
+</script>
+</body>
+</html>
